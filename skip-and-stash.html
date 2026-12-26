@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skip &amp; Stash</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--p:#5B16D6;--l:#C6FF33;--i:#1B0A3D;--k:#FF9BE3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--i);font:500 16px 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:430px;margin:auto;min-height:100vh;padding:24px;display:flex;flex-direction:column;gap:14px}
+[hidden]{display:none!important}
+#pause{background:var(--p);color:#fff}
+#reveal{background:var(--l);color:var(--i)}
+#stash{background:var(--i);color:#fff}
+h1{margin:0;font-size:44px;line-height:1.05;text-align:center}
+.card{border-radius:24px;padding:18px;background:#fff;color:var(--i);display:flex;flex-direction:column;gap:12px}
+.purple{background:var(--p);color:#fff}
+.row{display:flex;gap:10px}
+label{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0;font-size:14px}
+input{width:100%;font:800 20px inherit;font-family:inherit;color:var(--i);border:3px solid var(--p);border-radius:14px;padding:10px}
+button{font:800 18px 'Bricolage Grotesque',system-ui,sans-serif;min-height:52px;border-radius:40px;border:3px solid var(--i);box-shadow:0 4px 0 var(--i);background:#fff;color:var(--i);cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:none}
+.lime{background:var(--l)}.violet{background:var(--p);color:#fff}.pink{background:var(--k)}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-size:64px;line-height:1;text-align:center;color:var(--p);font-weight:800}
+.bars{display:flex;align-items:flex-end;gap:12px;height:170px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.bars i{width:100%;border-radius:12px 12px 4px 4px;background:var(--l)}
+.meter{height:22px;border-radius:12px;background:#E3D4FF;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--l);border-right:3px solid var(--i);transition:width .6s}
+small{font-size:12px}
+svg{align-self:center;flex:none}
+#error{min-height:20px;text-align:center}
+</style>
+</head>
+<body>
+
+<main id="pause">
+  <b>Skip &amp; Stash</b>
+  <svg width="150" height="150" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="66" fill="#C6FF33" stroke="#1B0A3D" stroke-width="6"/><path d="M63 48v36M97 48v36M60 101q20 22 40 0" stroke="#1B0A3D" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="142" cy="24" r="10" fill="#FF9BE3"/></svg>
+  <h1>Hold up.<br>Worth it?</h1>
+  <form id="form" class="card" novalidate>
+    <div class="row">
+      <label>What is it?<input id="item" maxlength="30" placeholder="Matcha"></label>
+      <label>Price ($)<input id="price" type="number" min="0.01" step="0.01" inputmode="decimal"></label>
+    </div>
+    <div class="row">
+      <label>Your hourly pay ($)<input id="wage" type="number" min="1" step="0.01" value="15"></label>
+      <label>Your age<input id="age" type="number" min="13" max="19" value="16"></label>
+    </div>
+  </form>
+  <div class="chips">
+    <button class="lime" data-chip="Iced drink">Iced drink</button>
+    <button data-chip="Fast food">Fast food</button>
+    <button class="pink" data-chip="Game skin">Game skin</button>
+    <button data-chip="Snack">Snack</button>
+  </div>
+  <div id="error" role="alert"></div>
+  <button class="lime" type="submit" form="form">Pause it</button>
+</main>
+
+<main id="reveal" hidden>
+  <b>Skip &amp; Stash</b>
+  <div id="what"></div>
+  <div class="big" id="time"></div>
+  <div>of work at your pay, before taxes.</div>
+  <div class="card purple">
+    <b>Or let it snowball</b>
+    <div class="bars">
+      <div><b id="v0"></b><i id="b0"></i><small>today</small></div>
+      <div><b id="v1"></b><i id="b1"></i><small>age 30</small></div>
+      <div><b id="v2"></b><i id="b2"></i><small>age 60</small></div>
+    </div>
+    <div id="habit"></div>
+    <small>Assumes 7% a year. Investment returns go up and down and aren’t guaranteed.</small>
+  </div>
+  <div class="card"><b id="impact"></b></div>
+  <button class="violet" id="skip">Skip &amp; stash</button>
+  <button id="buy">Buy it, log it</button>
+  <button id="back">Go back</button>
+</main>
+
+<main id="stash" hidden>
+  <b>Skip &amp; Stash</b>
+  <h1 id="headline" style="color:var(--l)"></h1>
+  <div class="card purple">
+    <b id="goalTitle"></b>
+    <div class="big" id="saved" style="color:#fff"></div>
+    <div class="meter" id="meter" role="progressbar" aria-label="Goal progress" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div>
+    <div id="togo"></div>
+  </div>
+  <div class="card"><b id="stats"></b><div id="history"></div></div>
+  <div class="card">
+    <div class="row">
+      <label>Goal name<input id="goalName" maxlength="30"></label>
+      <label>Target ($)<input id="goalTarget" type="number" min="1"></label>
+    </div>
+    <small>Your stash is a tracker. No real money moves.</small>
+  </div>
+  <button class="lime" id="done">Check another buy</button>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const RATE = 0.07;
+let data = { goal: 'Concert fund', target: 450, log: [] };
+try { data = JSON.parse(localStorage.getItem('impulsePause')) || data; } catch (e) {}
+const save = () => { try { localStorage.setItem('impulsePause', JSON.stringify(data)); } catch (e) {} };
+const money = n => '$' + n.toLocaleString('en-US', { maximumFractionDigits: n % 1 && n < 100 ? 2 : 0 });
+const stashed = () => data.log.filter(x => x.skipped).reduce((s, x) => s + x.price, 0);
+let current;
+
+function show(id) {
+  document.querySelectorAll('main').forEach(m => m.hidden = m.id !== id);
+  scrollTo(0, 0);
+}
+
+document.querySelectorAll('[data-chip]').forEach(b => b.onclick = () => {
+  $('item').value = b.dataset.chip;
+  $('price').focus();
+});
+
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const price = +$('price').value, wage = +$('wage').value, age = +$('age').value;
+  if (!(price > 0) || !(wage > 0) || !(age >= 13 && age <= 19)) {
+    $('error').textContent = 'Add a price, your pay and an age from 13 to 19.';
+    return;
+  }
+  $('error').textContent = '';
+  current = { item: $('item').value.trim() || 'This buy', price };
+
+  const mins = Math.max(1, Math.round(price / wage * 60));
+  $('time').textContent = mins < 60 ? mins + ' min' : Math.floor(mins / 60) + 'h ' + (mins % 60) + 'm';
+  $('what').textContent = `${current.item} (${money(price)}) costs you`;
+
+  const values = [price, price * (1 + RATE) ** (30 - age), price * (1 + RATE) ** (60 - age)];
+  values.forEach((v, i) => {
+    $('v' + i).textContent = money(Math.round(v * 100) / 100);
+    $('b' + i).style.height = Math.max(6, v / values[2] * 115) + 'px';
+  });
+  const weekly = price * 3 * 52 * ((1 + RATE) ** (30 - age) - 1) / RATE;
+  $('habit').textContent = `Skip it 3x a week until 30 and invest it: about ${money(Math.round(weekly))}.`;
+  $('impact').textContent = `${data.goal}: skipping adds ${(price / data.target * 100).toFixed(1)}%`;
+  show('reveal');
+};
+
+function log(skipped) {
+  data.log.push({ ...current, skipped });
+  save();
+  $('headline').textContent = skipped ? 'Stashed! Nice move.' : 'Logged. Your call.';
+  $('item').value = $('price').value = '';
+  renderStash();
+  show('stash');
+}
+
+function renderStash() {
+  const total = stashed(), pct = Math.min(100, total / data.target * 100);
+  $('goalTitle').textContent = data.goal;
+  $('saved').textContent = money(Math.round(total * 100) / 100);
+  $('fill').style.width = pct + '%';
+  $('meter').setAttribute('aria-valuenow', Math.round(pct));
+  $('togo').textContent = total >= data.target ? 'Goal reached!' : `${money(Math.round((data.target - total) * 100) / 100)} to go of ${money(data.target)}.`;
+  $('stats').textContent = `Skips so far: ${data.log.filter(x => x.skipped).length}`;
+  $('history').replaceChildren(...data.log.slice(-5).reverse().map(x => {
+    const row = document.createElement('div');
+    row.textContent = `${x.skipped ? 'Skipped' : 'Bought'}: ${x.item}, ${money(x.price)}`;
+    return row;
+  }));
+  $('goalName').value = data.goal;
+  $('goalTarget').value = data.target;
+}
+
+$('goalName').onchange = $('goalTarget').onchange = () => {
+  data.goal = $('goalName').value.trim() || data.goal;
+  data.target = +$('goalTarget').value > 0 ? +$('goalTarget').value : data.target;
+  save();
+  renderStash();
+};
+$('skip').onclick = () => log(true);
+$('buy').onclick = () => log(false);
+$('back').onclick = $('done').onclick = () => show('pause');
+</script>
+</body>
+</html>
